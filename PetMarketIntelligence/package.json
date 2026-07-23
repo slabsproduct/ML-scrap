@@ -1,0 +1,29 @@
+{
+  "name": "pet-market-intelligence",
+  "version": "1.0.0",
+  "description": "Mercado Libre Argentina Market Research Tool",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "install-browsers": "npx playwright install"
+  },
+  "keywords": [
+    "mercado-libre",
+    "scraper",
+    "market-research",
+    "playwright"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.48.0",
+    "exceljs": "^4.4.0",
+    "axios": "^1.7.7",
+    "chalk": "^4.1.2",
+    "cli-progress": "^3.12.0",
+    "fs-extra": "^11.2.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "ejs": "^3.1.10"
+  }
+}
