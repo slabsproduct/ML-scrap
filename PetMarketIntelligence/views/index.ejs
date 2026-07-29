@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Market Research Tool</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛒 Mercado Libre Argentina</h1>
+      <h2>Market Research Tool</h2>
+      <p class="subtitle">Extraé datos de productos automáticamente y generá informes en Excel</p>
+    </header>
+
+    <main>
+      <!-- Formulario de entrada -->
+      <section class="card input-section">
+        <h3>📋 Configuración del Scraping</h3>
+        
+        <form id="scrapeForm">
+          <div class="form-group">
+            <label for="searchUrl">URL de Búsqueda de Mercado Libre:</label>
+            <input 
+              type="url" 
+              id="searchUrl" 
+              name="url" 
+              placeholder="https://listado.mercadolibre.com.ar/juguetes-perros"
+              required
+            >
+            <small>Ejemplo: https://listado.mercadolibre.com.ar/auriculares-inalambricos</small>
+          </div>
+
+          <div class="form-group">
+            <label for="maxProducts">Cantidad Máxima de Productos:</label>
+            <input 
+              type="number" 
+              id="maxProducts" 
+              name="maxProducts" 
+              min="1" 
+              max="500" 
+              value="<%= maxProducts %>"
+            >
+          </div>
+
+          <button type="submit" id="startBtn" class="btn btn-primary">
+            🚀 Iniciar Scraping
+          </button>
+        </form>
+      </section>
+
+      <!-- Sección de progreso -->
+      <section id="progressSection" class="card progress-section" style="display: none;">
+        <h3>⏳ Progreso del Scraping</h3>
+        
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div id="mainProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <p id="progressText">Iniciando...</p>
+        </div>
+
+        <div id="statusDetails" class="status-details">
+          <div class="status-item">
+            <span class="status-label">Estado:</span>
+            <span id="statusValue" class="status-value running">En progreso</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Productos:</span>
+            <span id="productsCount" class="status-value">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Página Actual:</span>
+            <span id="currentPage" class="status-value">-</span>
+          </div>
+        </div>
+
+        <div id="imageProgress" class="image-progress" style="display: none;">
+          <p>📸 Descargando imágenes: <span id="imageProgressText">0/0</span></p>
+          <div class="progress-bar">
+            <div id="imageProgressBar" class="progress-fill image" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="excelProgress" class="excel-progress" style="display: none;">
+          <p>📊 Generando Excel: <span id="excelProgressText">Creando workbook...</span></p>
+        </div>
+      </section>
+
+      <!-- Sección de resultados -->
+      <section id="resultSection" class="card result-section" style="display: none;">
+        <h3>✅ Scraping Completado!</h3>
+        
+        <div class="result-summary">
+          <div class="summary-item">
+            <span class="summary-value" id="totalProducts">0</span>
+            <span class="summary-label">Productos Extraídos</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-value" id="totalPages">0</span>
+            <span class="summary-label">Páginas Visitadas</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <a id="downloadBtn" href="#" class="btn btn-success">
+            📥 Descargar Excel
+          </a>
+          <button id="newScrapeBtn" class="btn btn-secondary">
+            🔄 Nuevo Scraping
+          </button>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+      </section>
+
+      <!-- Información adicional -->
+      <section class="card info-section">
+        <h3>ℹ️ ¿Cómo funciona?</h3>
+        <ol class="info-list">
+          <li>Pegá la URL de una búsqueda de Mercado Libre Argentina</li>
+          <li>Configurá la cantidad máxima de productos a extraer (máx 500)</li>
+          <li>Hacé clic en "Iniciar Scraping"</li>
+          <li>El sistema navegará automáticamente por las páginas</li>
+          <li>Se descargarán las imágenes de los productos</li>
+          <li>Se generará un archivo Excel profesional con todos los datos</li>
+        </ol>
+
+        <h4>Datos que se extraen:</h4>
+        <ul class="data-list">
+          <li>✓ Nombre del producto</li>
+          <li>✓ Precio</li>
+          <li>✓ Marca</li>
+          <li>✓ Envío Gratis (Sí/No)</li>
+          <li>✓ FULL (Sí/No)</li>
+          <li>✓ Condición (Nuevo/Usado)</li>
+          <li>✓ Cuotas</li>
+          <li>✓ URL del producto</li>
+          <li>✓ Imagen incrustada en Excel</li>
+          <li>✓ Posición en la búsqueda</li>
+          <li>✓ Número de página</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>PetMarketIntelligence © 2024 - Herramienta profesional de investigación de mercado</p>
+    </footer>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
