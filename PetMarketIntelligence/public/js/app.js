@@ -2,6 +2,7 @@
 
 let currentSessionId = null;
 let progressInterval = null;
+let isCancelled = false;
 
 // Elementos del DOM
 const elements = {
@@ -9,6 +10,7 @@ const elements = {
   searchUrl: document.getElementById('searchUrl'),
   maxProducts: document.getElementById('maxProducts'),
   startBtn: document.getElementById('startBtn'),
+  cancelBtn: document.getElementById('cancelBtn'),
   progressSection: document.getElementById('progressSection'),
   resultSection: document.getElementById('resultSection'),
   mainProgressBar: document.getElementById('mainProgressBar'),
@@ -25,12 +27,15 @@ const elements = {
   totalPages: document.getElementById('totalPages'),
   downloadBtn: document.getElementById('downloadBtn'),
   newScrapeBtn: document.getElementById('newScrapeBtn'),
-  errorMessage: document.getElementById('errorMessage')
+  errorMessage: document.getElementById('errorMessage'),
+  cancelledMessage: document.getElementById('cancelledMessage'),
+  resultTitle: document.getElementById('resultTitle')
 };
 
 // Event Listeners
 elements.form.addEventListener('submit', handleFormSubmit);
 elements.newScrapeBtn.addEventListener('click', resetForm);
+elements.cancelBtn.addEventListener('click', handleCancel);
 
 /**
  * Handle form submission
@@ -59,10 +64,14 @@ async function handleFormSubmit(e) {
   }
 
   // Disable button and show progress section
+  isCancelled = false;
   setLoadingState(true);
   elements.progressSection.style.display = 'block';
   elements.resultSection.style.display = 'none';
   elements.errorMessage.style.display = 'none';
+  elements.cancelledMessage.style.display = 'none';
+  elements.cancelBtn.disabled = false;
+  elements.cancelBtn.innerHTML = '⛔ Cancelar y Guardar Parcial';
 
   try {
     // Start scraping
@@ -88,6 +97,44 @@ async function handleFormSubmit(e) {
   } catch (error) {
     showError(error.message);
     setLoadingState(false);
+  }
+}
+
+/**
+ * Handle cancel button click
+ */
+async function handleCancel() {
+  if (!currentSessionId || isCancelled) return;
+  
+  if (!confirm('¿Estás seguro de que deseas cancelar el scraping? Se guardarán los datos parciales recolectados hasta el momento.')) {
+    return;
+  }
+  
+  isCancelled = true;
+  elements.cancelBtn.disabled = true;
+  elements.cancelBtn.innerHTML = '⏳ Cancelando...';
+  
+  try {
+    const response = await fetch('/cancel', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ sessionId: currentSessionId })
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      // Show cancelled state
+      clearInterval(progressInterval);
+      showCancelled(data.result);
+    } else {
+      throw new Error(data.error || 'Error al cancelar');
+    }
+  } catch (error) {
+    console.error('Error cancelling:', error);
+    showError('Error al cancelar: ' + error.message);
   }
 }
 
@@ -188,6 +235,30 @@ function showResult(result) {
 }
 
 /**
+ * Show cancelled state
+ */
+function showCancelled(result) {
+  setLoadingState(false);
+  elements.progressSection.style.display = 'none';
+  elements.resultSection.style.display = 'block';
+  elements.cancelledMessage.style.display = 'block';
+
+  // Update summary with partial results
+  elements.totalProducts.textContent = result.productsCount || 0;
+  elements.totalPages.textContent = result.pagesScraped || 0;
+
+  // Setup download button
+  elements.downloadBtn.href = `/download/${currentSessionId}`;
+
+  // Update status color
+  elements.statusValue.textContent = 'Cancelado';
+  elements.statusValue.className = 'status-value cancelled';
+  
+  // Update result title
+  elements.resultTitle.textContent = '⚠️ Scraping Cancelado';
+}
+
+/**
  * Show error message
  */
 function showError(message) {
@@ -220,6 +291,7 @@ function resetForm() {
   elements.progressSection.style.display = 'none';
   elements.resultSection.style.display = 'none';
   elements.errorMessage.style.display = 'none';
+  elements.cancelledMessage.style.display = 'none';
   
   // Reset progress bars
   elements.mainProgressBar.style.width = '0%';
@@ -230,6 +302,7 @@ function resetForm() {
   // Reset status
   elements.statusValue.textContent = 'En progreso';
   elements.statusValue.className = 'status-value running';
+  elements.resultTitle.textContent = '✅ Scraping Completado!';
   
   setLoadingState(false);
 }

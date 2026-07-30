@@ -118,6 +118,8 @@ app.get('/download/:sessionId', async (req, res) => {
   }
 });
 
+// Route: Cancel scraping\napp.post('/cancel', async (req, res) => {\n  const { sessionId } = req.body;\n  \n  if (!sessionId) {\n    return res.status(400).json({ error: 'Session ID requerido' });\n  }\n  \n  const session = activeScrapers.get(sessionId);\n  \n  if (!session) {\n    return res.status(404).json({ error: 'Session not found' });\n  }\n  \n  try {\n    // Signal the scraper to stop\n    if (session.scraper && typeof session.scraper.stop === 'function') {\n      await session.scraper.stop();\n    }\n    \n    // Mark as cancelled but keep partial results\n    session.status = 'cancelled';\n    \n    // Get partial results if available\n    const partialResult = session.scraper.getPartialResults ? session.scraper.getPartialResults() : null;\n    \n    res.json({ \n      success: true, \n      message: 'Scraping cancelado exitosamente',\n      result: partialResult || { productsCount: 0, pagesScraped: 0 }\n    });\n  } catch (error) {\n    console.error('Error cancelling scrape:', error);\n    res.status(500).json({ error: error.message });\n  }\n});
+
 // Route: Cleanup old sessions
 app.post('/cleanup', (req, res) => {
   const { sessionId } = req.body;
