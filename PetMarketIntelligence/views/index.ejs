@@ -86,11 +86,17 @@
         <div id="excelProgress" class="excel-progress" style="display: none;">
           <p>📊 Generando Excel: <span id="excelProgressText">Creando workbook...</span></p>
         </div>
+
+        <div class="progress-actions">
+          <button type="button" id="cancelBtn" class="btn btn-cancel">
+            ⛔ Cancelar y Guardar Parcial
+          </button>
+        </div>
       </section>
 
       <!-- Sección de resultados -->
       <section id="resultSection" class="card result-section" style="display: none;">
-        <h3>✅ Scraping Completado!</h3>
+        <h3 id="resultTitle">✅ Scraping Completado!</h3>
         
         <div class="result-summary">
           <div class="summary-item">
@@ -113,6 +119,9 @@
         </div>
 
         <div id="errorMessage" class="error-message" style="display: none;"></div>
+        <div id="cancelledMessage" class="cancelled-message" style="display: none;">
+          ⚠️ El scraping fue cancelado. Se guardaron los datos parciales recolectados hasta el momento.
+        </div>
       </section>
 
       <!-- Información adicional -->
